@@ -52,9 +52,10 @@
                         <p>
                             <strong>Технологии:</strong>
                             @(student.Technologies.Length > 0 
-                            ? string.Join(", ", student.Technologies) : "Не указаны")
+                                ? string.Join(", ", student.Technologies) : "Не указаны")
                         </p>
                     </div>
+                    <a class="resumes-details-button" asp-page="/Resume" asp-route-id="@student.Id">Подробнее</a>
                 </article>
             }
         </div>

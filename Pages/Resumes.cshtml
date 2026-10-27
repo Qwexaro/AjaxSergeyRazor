@@ -1,5 +1,5 @@
 @page
-@model AjaxSergeyRazor.Pages.ResumesModel
+@model AjaxSergeyRazor.Pages.ResumesModel;
 
 <div class="resumes-page">
     <div class="resumes-heading">
@@ -13,6 +13,31 @@
 
         <a class="home-button" asp-page="/CreateResume">Создать резюме</a>
     </div>
+    
+    <form method="get" class="resume-search-form">
+        <div class="search-field">
+            <label for="search">Имя кандидата:</label>
+            <input type="text" id="search" name="search" value="@Model.Search" placeholder="Ivan">
+        </div>
+        <div class="search-field">
+            <label for="specialityFilter">Специальность</label>
+            <select name="specialityFilter" id="specialityFilter">
+                <option value="">Все специальности</option>
+                @foreach (string speciality in Model.Specialities)
+                {
+                    <option value="@speciality" selected="@Model.SpecialityFilter.Equals(speciality)">
+                        @speciality
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="search-actions">
+            <button type="submit" class="home-button">
+                Найти резюме
+            </button>
+            <a asp-page="/Resumes">Сброс</a>
+        </div>
+    </form>
 
     <p class="resumes-count">
         Всего резюме: @Model.Students.Count

@@ -1,0 +1,19 @@
+@page "{id:int}"
+@model AjaxSergeyRazor.Pages.EditResumeModel;
+
+<div class="resumes-detail-page">
+    <a class="resume-back-link" asp-page="/Resume" asp-route-id="@Model.Resume.Id">Назад к резюме</a>
+    
+    <div class="resume-detail-card">
+        <h1>Редактирование резюме</h1>
+        <p>Измени информацию и сохрани новые данные</p>
+        <form method="post" class="edit-resume-form">
+            <input type="text">
+            <div class="edit-field">
+                <label asp-for="Resume.Name">Имя и фамилия</label>
+                <input asp-for="Resume.Name" required="required">
+            </div>
+            <button type="submit" class="home-button">Сохранить изменения</button>
+        </form>
+    </div>
+</div>

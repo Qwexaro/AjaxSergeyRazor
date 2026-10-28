@@ -8,6 +8,9 @@ public class EditResumeModel : PageModel
 {
     [BindProperty]
     public Student Resume { get; set; } = new();
+    
+    [BindProperty]
+    public string TechnologiesText { get; set; } = "";
 
     public IActionResult OnGet(int id)
     {
@@ -29,7 +32,7 @@ public class EditResumeModel : PageModel
         return RedirectToPage("/Resume", new { id = student.Id });
     }
 
-    Student? CreateStudent(Student? student)
+    private Student? CreateStudent(Student? student)
     {
         student?.Name = Resume.Name;
 
@@ -38,15 +41,21 @@ public class EditResumeModel : PageModel
         student?.BirthDate = Resume.BirthDate;
 
         student?.Course = Resume.Course;
-
-        student?.Technologies = Resume.Technologies;
-
+        
         student?.Speciality = Resume.Speciality;
 
+        student?.Technologies =
+        [
+            .. TechnologiesText
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Select(tech => tech.Trim())
+                .Where(tech => tech.Length > 0)
+        ];
+        
         return student;
     }
 
-    Student CreateResume(Student student) => Resume = new Student
+    private Student CreateResume(Student student) => Resume = new Student
     {
         Id = student.Id,
 

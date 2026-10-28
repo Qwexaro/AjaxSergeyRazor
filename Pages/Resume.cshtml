@@ -1,4 +1,4 @@
-@page
+@page "{id:int}"
 @model AjaxSergeyRazor.Pages.ResumeModel
 
 <div class="resume-detail-page">
@@ -48,7 +48,15 @@
                     <p>Навыки не указаны</p>
                 }
             </section>
-            <a class="home-button" asp-page="/Resumes">Вернуться к каталогу резюме</a>
+            
+            <div class="resume-detail-actions" style="margin-top: 25px; display: flex; align-items: center; gap: 15px;">
+                <a class="home-button" asp-page="/EditResume" asp-route-id="@Model.Resume.Id">
+                    Редактировать резюме
+                </a>
+                <a class="clear-button" asp-page="/Resumes">
+                    Вернуться в каталог
+                </a>
+            </div>
         </section>
     </article>
 </div>

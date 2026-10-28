@@ -7,13 +7,83 @@
     <div class="resume-detail-card">
         <h1>Редактирование резюме</h1>
         <p>Измени информацию и сохрани новые данные</p>
+        
         <form method="post" class="edit-resume-form">
-            <input type="text">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Resume.Id">
+
             <div class="edit-field">
-                <label asp-for="Resume.Name">Имя и фамилия</label>
-                <input asp-for="Resume.Name" required="required">
+                <label asp-for="Resume.Name">Имя и фамилия:</label>
+                <input asp-for="Resume.Name" placeholder="Введите имя" required="required">
             </div>
-            <button type="submit" class="home-button">Сохранить изменения</button>
+
+            <div class="edit-field">
+                <label asp-for="Resume.Phone">Номер телефона:</label>
+                <input asp-for="Resume.Phone" type="tel" placeholder="+7" required="required">
+            </div>
+
+            <div class="edit-field">
+                <label asp-for="Resume.Email">Email:</label>
+                <input asp-for="Resume.Email" type="email" placeholder="email@example.com" required="required">
+            </div>
+
+            <div class="edit-field">
+                <label>Специальность:</label>
+                <div class="speciality-options">
+                    <input type="radio" asp-for="Resume.Speciality" value="Программирование" id="dev" required>
+                    <label for="dev">Программирование</label>
+                    <br>
+                    <input type="radio" asp-for="Resume.Speciality" value="Дизайн" id="design">
+                    <label for="design">Дизайн</label>
+                    <br>
+                    <input type="radio" asp-for="Resume.Speciality" value="Маркетинг" id="marketing">
+                    <label for="marketing">Маркетинг</label>
+                </div>
+            </div>
+
+            <div class="edit-field">
+                <label asp-for="Resume.Course">Курс:</label>
+                <select asp-for="Resume.Course" id="courses">
+                    <option value="1 курс">1 курс</option>
+                    <option value="2 курс">2 курс</option>
+                    <option value="3 курс">3 курс</option>
+                    <option value="4 курс">4 курс</option>
+                </select>
+            </div>
+
+            <div class="edit-field">
+                <label asp-for="Resume.BirthDate">Дата рождения:</label>
+                <input asp-for="Resume.BirthDate" type="date" required="required">
+            </div>
+
+            <div class="edit-field">
+                <label>Технологии:</label>
+                <div class="technologies-options">
+                    @{
+                        var currentTechs = Model.Resume.Technologies.ToList();
+                    }
+                    <input type="checkbox" name="selectedTechnologies" value="HTML/CSS" id="html" 
+                           checked="@(currentTechs.Contains("HTML/CSS") ? "checked" : null)">
+                    <label for="html">HTML/CSS</label>
+                    <br>
+                    <input type="checkbox" name="selectedTechnologies" value="JavaScript" id="js" 
+                           checked="@(currentTechs.Contains("JavaScript") ? "checked" : null)">
+                    <label for="js">JavaScript</label>
+                    <br>
+                    <input type="checkbox" name="selectedTechnologies" value="C#" id="csharp" 
+                           checked="@(currentTechs.Contains("C#") ? "checked" : null)">
+                    <label for="csharp">C#</label>
+                    <br>
+                    <input type="checkbox" name="selectedTechnologies" value="Python" id="python" 
+                           checked="@(currentTechs.Contains("Python") ? "checked" : null)">
+                    <label for="python">Python</label>
+                </div>
+            </div>
+
+            <div class="edit-actions">
+                <button type="submit" class="home-button">Сохранить изменения</button>
+                <a class="clear-button" asp-page="/Resume" asp-route-id="@Model.Resume.Id">Отмена</a>
+            </div>
         </form>
     </div>
 </div>

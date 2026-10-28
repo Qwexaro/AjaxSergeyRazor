@@ -6,6 +6,7 @@ namespace AjaxSergeyRazor.Pages;
 
 public class EditResumeModel : PageModel
 {
+    [BindProperty]
     public Student Resume { get; set; } = new();
 
     public IActionResult OnGet(int id)

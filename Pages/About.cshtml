@@ -1,8 +1,36 @@
 @page
 @model AjaxSergeyRazor.Pages.AboutModel
+@{
+    ViewData["Title"] = "О проекте";
+}
 
-<h1>О проекте</h1>
+<div class="about-page">
+    <header class="about-header">
+        <span class="about-label">КОНЦЕПЦИЯ</span>
+        <h1>О проекте</h1>
+        <p class="about-lead">Современная платформа для поиска и структурирования профессиональных резюме.</p>
+    </header>
 
-<p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Cupiditate, facilis.</p>
+    <section class="about-section">
+        <h2>Суть платформы</h2>
+        <p>Мы убрали весь лишний визуальный шум, чтобы вы могли сфокусироваться на главном — навыках и опыте кандидатов. Проект создан как быстрое, легкое и минималистичное решение для взаимодействия рекрутеров и соискателей.</p>
+    </section>
 
-<p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Facilis ad molestiae, laboriosam mollitia porro fuga totam molestias praesentium dicta incidunt.</p>
+    <section class="about-section">
+        <h2>Технологический стек</h2>
+        <div class="about-features">
+            <div class="about-feature">
+                <h3>Backend</h3>
+                <p>Razor Pages на платформе .NET для быстрой и надежной серверной логики.</p>
+            </div>
+            <div class="about-feature">
+                <h3>Frontend</h3>
+                <p>Чистый асинхронный JavaScript (AJAX) для динамического обновления данных без перезагрузки страниц.</p>
+            </div>
+            <div class="about-feature">
+                <h3>UI / UX</h3>
+                <p>Стерильный интерфейс с акцентом на типографику, свободное пространство и высокую читаемость текста.</p>
+            </div>
+        </div>
+    </section>
+</div>

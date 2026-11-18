@@ -9,7 +9,7 @@ public class LogoutModel(SignInManager<ApplicationUser> signInManager) : PageMod
 {
     public IActionResult OnGet() => Redirect("/Index");
     
-    public async Task<IActionResult> OnGetAsync()
+    public async Task<IActionResult> OnPostAsync()
     {
         await signInManager.SignOutAsync();
         return RedirectToPage("/Index");

@@ -7,7 +7,9 @@ namespace AjaxSergeyRazor.Pages.Account;
 
 public class LogoutModel(SignInManager<ApplicationUser> signInManager) : PageModel
 {
-    public IActionResult OnGet() => Redirect("/Index");
+    /*public IActionResult OnGet() => Redirect("/Index");*/
+
+    public void OnGet() {}
     
     public async Task<IActionResult> OnPostAsync()
     {

@@ -1,9 +1,10 @@
 @page
 @model AjaxSergeyRazor.Pages.Account.RegisterModel
 
+<div class="auth-container">
 <h1>Регистрация</h1>
 
-<form method="post">
+<form method="post" class="auth-form">
     <div>
         <label asp-for="Input.Email">Email</label>
         <input asp-for="Input.Email" type="email">
@@ -19,8 +20,7 @@
         <input asp-for="Input.ConfirmPassword" type="password">
         <span asp-validation-for="Input.ConfirmPassword"></span>
     </div>
-    
     <button type="submit">Зарегистрироваться</button>
 </form>
-
 <div asp-validation-summary="All"></div>
+</div>

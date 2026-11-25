@@ -17,5 +17,5 @@ public class Student
     public string ExtraInfo { get; set; } = "";
     public string UserId { get; set; } = "";
     public ApplicationUser? User { get; set; }
-    public string TechnologiesText { get; set; }
+
 }

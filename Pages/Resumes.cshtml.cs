@@ -7,6 +7,8 @@ namespace AjaxSergeyRazor.Pages;
 
 public class ResumesModel(ApplicationDbContext context) : PageModel
 {
+    private readonly ApplicationDbContext _context = context;
+    
     public List<Student> Students { get; set; } = [];
     public List<string> Specialities { get; set; } = [];
     public string Search { get; set; } = "";
@@ -16,7 +18,7 @@ public class ResumesModel(ApplicationDbContext context) : PageModel
         string? search,
         string? specialityFilter)
     {
-        var allStudents = await context.Students
+        var allStudents = await _context.Students
             .AsNoTracking()
             .ToListAsync();
         // сохраняем значения из формы

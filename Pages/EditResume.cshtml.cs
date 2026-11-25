@@ -1,75 +1,127 @@
+using System.Security.Claims;
+using AjaxSergeyRazor.Data;
 using AjaxSergeyRazor.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 
 namespace AjaxSergeyRazor.Pages;
 
-public class EditResumeModel : PageModel
+[Authorize]
+public class EditResumeModel(ApplicationDbContext context) : PageModel
 {
     [BindProperty]
     public Student Resume { get; set; } = new();
-    
     [BindProperty]
     public string TechnologiesText { get; set; } = "";
 
-    public IActionResult OnGet(int id)
+    public async Task<IActionResult> OnGetAsync(int id)
     {
-        var student = CreateResumeModel.Students.FirstOrDefault(student => student.Id == id);
-
-        if (student is null) return NotFound();
-
-        CreateResume(student);
-
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var student = await context.Students
+            .FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId);
+        if (student == null)
+        {
+            return NotFound();
+        }
+        Resume = new Student
+        {
+            Id = student.Id,
+            Name = student.Name,
+            Phone = student.Phone,
+            Email = student.Email,
+            Speciality = student.Speciality,
+            Course = student.Course,
+            BirthDate = student.BirthDate,
+            Technologies = student.Technologies.ToArray(),
+            City = student.City,
+            MainLang = student.MainLang,
+            StudyForm = student.StudyForm,
+            ExtraInfo = student.ExtraInfo
+        };
+        TechnologiesText = string.Join("", student.Technologies);
         return Page();
     }
-
-    public IActionResult OnPost()
+    public async Task<IActionResult> OnPostAsync()
     {
-        var student = CreateStudent(CreateResumeModel.Students.FirstOrDefault(student => student.Id == Resume.Id));
-        
-        if (student is null) return NotFound();
-        
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var student = await context.Students
+            .FirstOrDefaultAsync(s => s.Id == Resume.Id && s.UserId == userId);
+        if (student == null)
+        {
+            return NotFound();
+        }
+        student.Name = Resume.Name;
+        student.Phone = Resume.Phone;
+        student.Email = Resume.Email;
+        student.Speciality = Resume.Speciality;
+        student.Course = Resume.Course;
+        student.BirthDate = Resume.BirthDate;
+        student.Technologies = TechnologiesText
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(technology => technology.Trim())
+            .Where(technology => technology.Length > 0)
+            .ToArray();
+        student.City = Resume.City;
+        student.MainLang = Resume.MainLang;
+        student.StudyForm = Resume.StudyForm;
+        student.ExtraInfo = Resume.ExtraInfo;
+        await context.SaveChangesAsync();
         return RedirectToPage("/Resume", new { id = student.Id });
     }
-
-    private Student? CreateStudent(Student? student)
-    {
-        student?.Name = Resume.Name;
-
-        student?.Phone = Resume.Phone;
-
-        student?.BirthDate = Resume.BirthDate;
-
-        student?.Course = Resume.Course;
-        
-        student?.Speciality = Resume.Speciality;
-
-        student?.Technologies =
-        [
-            .. TechnologiesText
-                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                .Select(tech => tech.Trim())
-                .Where(tech => tech.Length > 0)
-        ];
-        
-        return student;
-    }
-
-    private Student CreateResume(Student student) => Resume = new Student
-    {
-        Id = student.Id,
-
-        BirthDate = student.BirthDate,
-
-        Course = student.Course,
-
-        Email = student.Email,
-
-        Name = student.Name,
-
-        Phone = student.Phone,
-
-        Technologies = student.Technologies
-    };
-    
 }
+//     public IActionResult OnGet(int id) {
+//         var student = CreateResumeModel.Students
+//         .FirstOrDefault(s => s.Id == id);
+
+//         if (student == null) {
+//             return NotFound();
+//         }
+
+//         Resume = new Student
+//         {
+//             Id = student.Id,
+//             Name = student.Name,
+//             Phone = student.Phone,
+//             Email = student.Email,
+//             Speciality = student.Speciality,
+//             Course = student.Course,
+//             BirthDate = student.BirthDate,
+//             Technologies = student.Technologies.ToArray(),
+//             City = student.City,
+//             MainLang = student.MainLang,
+//             StudyForm = student.StudyForm,
+//             ExtraInfo = student.ExtraInfo
+//         };
+//         TechnologiesText = string.Join(" ", student.Technologies);
+//         return Page();
+//     }
+
+//     public IActionResult OnPost() {
+//         var student = CreateResumeModel.Students
+//         .FirstOrDefault(s => s.Id == Resume.Id);
+//         if (student == null) {
+//             return NotFound();
+//         }
+
+//         student.Name = Resume.Name;
+//         student.Phone = Resume.Phone;
+//         student.Email = Resume.Email;
+//         student.Speciality = Resume.Speciality;
+//         student.Course = Resume.Course;
+//         student.BirthDate = Resume.BirthDate;
+//         //student.Technologies = Resume.Technologies ?? Array.Empty<string>();
+//         student.Technologies = TechnologiesText
+//         .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+//         .Select(technology => technology.Trim())
+//         .Where(technology => technology.Length > 0)
+//         .ToArray();
+//         student.City = Resume.City;
+//         student.MainLang = Resume.MainLang;
+//         student.StudyForm = Resume.StudyForm;
+//         student.ExtraInfo = Resume.ExtraInfo;
+
+//         return RedirectToPage("/Resume", new { id = student.Id });
+//     }
+// }

@@ -88,51 +88,39 @@ namespace AjaxSergeyRazor.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("BirthDate")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("City")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Course")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ExtraInfo")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("MainLang")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Phone")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Speciality")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("StudyForm")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Technologies")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("UserId")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -275,8 +263,7 @@ namespace AjaxSergeyRazor.Migrations
                     b.HasOne("AjaxSergeyRazor.Models.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("User");
                 });

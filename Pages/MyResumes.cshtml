@@ -1,0 +1,48 @@
+@page
+@model AjaxSergeyRazor.Pages.MyResumes
+
+<div class="my-resumes-model">
+    <div class="my-resumes-header">
+        <div>
+            <h1>Мои резюме</h1>
+            <p>Управляйте своим резюме</p>
+        </div>
+        <a asp-page="/CreateResume">+ Создать резюме</a>
+    </div>
+    @if (Model.Students.Count == 0)
+    {
+        <div class="my-resumes-empty">
+            <h2>Пока нету резюме</h2>
+            <p>Создайте первое резюме, чтобы начать</p>
+            <a asp-page="/CreateResume">Создать резюме</a>
+        </div>
+    }
+    else
+    {
+        <div class="my-result-list">
+            @foreach (var student in Model.Students)
+            {
+                <div class="my-resume-card">
+                    <h2>@student.Name</h2>
+                    <div class="my-resume-info">
+                        <p>Специальность: @student.Speciality</p>
+                        <p>Курс: @student.Course</p>
+                        <p>Email: @student.Email</p>
+                        <p>Телефон: @student.Phone</p>
+                        <p class="my-resume-technologies">
+                            Технологии: @string.Join(", ",  student.Technologies!);
+                        </p>
+                    </div>
+                    <div class="my-resume-actions">
+                        <a asp-page="/Resume" asp-route-id="@student.Id" class="my-resume-view">
+                            Посмотреть
+                        </a>
+                        <a asp-page="/EditResume" asp-route-id="@student.Id" class="my-resume-edit">
+                            Редактировать
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -2,27 +2,28 @@
 @model AjaxSergeyRazor.Pages.MyResumes
 
 <div class="my-resumes-model">
+    @Html.AntiForgeryToken();
     <div class="my-resumes-header">
         <div>
             <h1>Мои резюме</h1>
-            <p>Управляйте своим резюме</p>
+            <p id="my-resumes-count">Всего резюме: @Model.Students.Count</p>
         </div>
-        <a asp-page="/CreateResume">+ Создать резюме</a>
+        <a asp-page="/CreateResume" class="my-resumes-create">+ Создать резюме</a>
     </div>
     @if (Model.Students.Count == 0)
     {
         <div class="my-resumes-empty">
             <h2>Пока нету резюме</h2>
             <p>Создайте первое резюме, чтобы начать</p>
-            <a asp-page="/CreateResume">Создать резюме</a>
+            <a asp-page="/CreateResume" class="my-resumes-create">Создать резюме</a>
         </div>
     }
     else
     {
-        <div class="my-result-list">
+        <div class="my-result-list" id="my-resumes-list">
             @foreach (var student in Model.Students)
             {
-                <div class="my-resume-card">
+                <div class="my-resume-card" data-resume-id="@student.Id">
                     <h2>@student.Name</h2>
                     <div class="my-resume-info">
                         <p>Специальность: @student.Speciality</p>
@@ -30,7 +31,7 @@
                         <p>Email: @student.Email</p>
                         <p>Телефон: @student.Phone</p>
                         <p class="my-resume-technologies">
-                            Технологии: @string.Join(", ",  student.Technologies!);
+                            Технологии: @string.Join(", ", student.Technologies!);
                         </p>
                     </div>
                     <div class="my-resume-actions">
@@ -40,9 +41,104 @@
                         <a asp-page="/EditResume" asp-route-id="@student.Id" class="my-resume-edit">
                             Редактировать
                         </a>
+                        <button type="button" data-id="@student.Id" class="my-resume-delete">
+                            Удалить
+                        </button>
                     </div>
                 </div>
             }
         </div>
+        <div class="my-resumes-empty" id="my-resumes-empty" hidden>
+            <h2>Резюме удалены</h2>
+            <p>У вас нет опубликованных резюме</p>
+        </div>
     }
 </div>
+
+<script>
+    const deleteUrl = '@Url.Page("/CreateResume", "Delete")';
+    
+    const token = document.querySelector('input[name="__RequestVerifyicationToken"]').value;
+    
+    const resumeList = document.getElementById("my-resumes-list");
+    
+    const emptyState = document.getElementById("my-resumes-empty");
+    
+    const resumeCount = document.getElementById("my-resumes-count");
+    
+    document.querySelectorAll(".my-resume-view").forEach(button => {
+       
+        button.addEventListener("click", async message => {
+           
+            const id = button.dataset.id;
+            
+            const isConfirmed = confirm("Вы действительно хотите удалить резюме?");
+            
+            if(!isConfirmed) return;
+            
+            button.disabled = true;
+            
+            button.textContent = "Удаление. . ."
+            
+            try {
+                
+                const url = new URL(deleteUrl, window.location.origin);
+                
+                url.searchParams.set("id", id);
+                
+                const response = await fetch(url, {
+                    
+                    method: "POST",
+                    
+                    headers: {
+                        "RequestVerificationToken": token,        
+                    }
+                
+                });
+                
+                if(!response.ok) throw new Error("Ошибка запроса");
+                
+                const result = await response.json();
+                
+                if(result.success) {
+
+                    const card = document.querySelector(`.my-resume-card[data-resume-id="${id}"]`);
+
+                    card.remove();
+                    
+                    const remaining = document.querySelectorAll(".my-resume-remaining").length;
+                    
+                    resumeCount.textContent = `Всего резюме: ${remaining}`;
+                    
+                    if(remaining === 0) {
+                        
+                        resumeList.remove();
+                        
+                        emptyState.hidden = false;
+                        
+                    } else {
+                        
+                        alert(result.message || "Не удалось удалить резюме");
+                        
+                        button.disabled = false;
+                        
+                        button.textContent = "Удалить";
+                        
+                    }
+                    
+                }
+                
+            } catch (err) {
+                
+                alert(`Произошла ошибка при удалении резюме: ${err}`);
+                
+                button.disabled = false;
+                
+                button.textContent = "Удалить"
+                
+            }
+            
+        });
+        
+    });
+</script>

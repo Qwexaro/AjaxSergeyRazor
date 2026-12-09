@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using AjaxSergeyRazor.Data;
 using AjaxSergeyRazor.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -22,9 +23,21 @@ public class ProfileModel : PageModel
         _context = context;
     }
 
-    public ApplicationUser Account { get; set; } = default;
+    public ApplicationUser Account { get; set; }
 
     public int ResumeCount { get; set; }
+
+    public ProfileInput Input;
+
+    public class ProfileInput
+    {
+        [Required(ErrorMessage = "Введите имя")]
+        [StringLength(50, ErrorMessage = "Максимум 50 символов")]
+        public string DisplayName { get; set; } = "";
+
+        [Phone(ErrorMessage = "Введите корректный номер телефона")]
+        public string? PhoneNumber { get; set; }
+    }
 
     public async Task<IActionResult> OnGetAsync()
     {
@@ -36,6 +49,29 @@ public class ProfileModel : PageModel
 
         ResumeCount = await _context.Students.CountAsync(student => student.UserId == user.Id);
 
-        return Page();
+
+        if (!ModelState.IsValid) return Page();
+
+
+        user.DisplayName = Input.DisplayName.Trim();
+
+        user.PhoneNumber = Input.PhoneNumber?.Trim();
+
+        var result = await _userManager.UpdateAsync(user);
+
+        if (!result.Succeeded)
+        {
+            foreach (var err in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, err.Description);
+            }
+
+            return Page();
+        }
+
+        TempData["ProfileSucces"] = "Профиль успешно обновлен!";
+
+
+        return RedirectToPage();
     }
 }

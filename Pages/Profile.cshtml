@@ -1,0 +1,60 @@
+@page
+@model AjaxSergeyRazor.Pages.ProfileModel
+
+@{
+    ViewData["Title"] = "Твой профиль";
+}
+
+<section class="profile-container">
+    <h1>Мой профиль</h1>
+    <p>Информация о вашем аккаунте</p>
+
+    <div class="profile-card">
+        <div class="profile-avatar">
+            @(Model.Account.UserName?[..1]?.ToUpperInvariant() ?? "?")
+        </div>
+
+        <h2>@Model.Account.UserName</h2>
+
+        <div class="profile-info">
+            <div class="profile-info-item">
+                <span>Email</span>
+                <strong>@Model.Account.Email</strong>
+            </div>
+            <div class="profile-info-item">
+                <span>Phone</span>
+                <strong>@(string.IsNullOrEmpty(Model.Account.PhoneNumber) ? "Не указан" : Model.Account.PhoneNumber)</strong>
+            </div>
+            <div class="profile-info-item">
+                <span>Количество резюме</span>
+                <strong>@Model.ResumeCount</strong>
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    <h3>Редактировать профиль</h3>
+
+    @if (TempData["ProfileSucces"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["ProfileSucces"]
+        </div>
+    }
+
+    <form action="post">
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <label for="Input.DisplayName" class="form-control" placeholder="Введите ваше имя"></label>
+    </form>
+
+    <div class="profile-actions">
+        <a asp-page="/MyResumes">Мои резюме</a>
+        <a asp-page="/CreateResume">Создать резюме</a>
+    </div>
+</section>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptPartial" />
+}

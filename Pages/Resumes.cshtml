@@ -1,41 +1,39 @@
 @page
-@model AjaxSergeyRazor.Pages.ResumesModel;
+@model AjaxSergeyRazor.Pages.ResumesModel
 
 <div class="resumes-page">
     <div class="resumes-heading">
         <div>
-            <p class="home-label">
-                COLLEGEJOB
-            </p>
+            <p class="home-label">COLLEGEJOB</p>
             <h1>Каталог резюме</h1>
-            <p>Знакомься со специалистами и их навыками</p>
+            <p class="resumes-subtitle">Знакомься со специалистами и их навыками</p>
         </div>
 
-        <a class="home-button" asp-page="/CreateResume">Создать резюме</a>
+        <a class="home-button" asp-page="/CreateResume">+ Создать резюме</a>
     </div>
-    
+
     <form method="get" class="resume-search-form">
         <div class="search-field">
-            <label for="search">Имя кандидата:</label>
-            <input type="text" id="search" name="search" value="@Model.Search" placeholder="Ivan">
+            <label for="search">Имя кандидата</label>
+            <input type="text" id="search" name="search" value="@Model.Search" placeholder="Например: Сергей">
         </div>
+
         <div class="search-field">
             <label for="specialityFilter">Специальность</label>
             <select name="specialityFilter" id="specialityFilter">
                 <option value="">Все специальности</option>
                 @foreach (string speciality in Model.Specialities)
                 {
-                    <option value="@speciality" selected="@Model.SpecialityFilter.Equals(speciality)">
+                    <option value="@speciality" selected="@(Model.SpecialityFilter == speciality)">
                         @speciality
                     </option>
                 }
             </select>
         </div>
+
         <div class="search-actions">
-            <button type="submit" class="home-button">
-                Найти резюме
-            </button>
-            <a asp-page="/Resumes">Сброс</a>
+            <button type="submit" class="home-button">Найти резюме</button>
+            <a class="search-reset" asp-page="/Resumes">Сбросить</a>
         </div>
     </form>
 
@@ -47,11 +45,8 @@
     {
         <div class="resume-empty">
             <h2>Пока нет резюме :(</h2>
-            <p>Стань первым - заполни свою анкету</p>
-
-            <a asp-page="/CreateResume">
-                Создать первое резюме
-            </a>
+            <p>Стань первым — заполни свою анкету или измени параметры поиска</p>
+            <a class="home-button" asp-page="/CreateResume">Создать первое резюме</a>
         </div>
     }
     else
@@ -59,28 +54,44 @@
         <div class="resumes-grid">
             @foreach (var student in Model.Students)
             {
-                <article class="resume-card">
-                    <p class="resume-speciality">
-                        @student.Speciality
-                    </p>
-                    <h2>@student.Name</h2>
-                    <p>@student.Course</p>
-                    <div class="resume-details">
-                        <p>
-                            <strong>Email:</strong>
-                            @student.Email
-                        </p>
-                        <p>
-                            <strong>Телефон:</strong>
-                            @student.Phone
-                        </p>
-                        <p>
-                            <strong>Технологии:</strong>
-                            @(student.Technologies.Length > 0 
-                                ? string.Join(", ", student.Technologies) : "Не указаны")
-                        </p>
+                <article class="resumes-card">
+                    <div class="resumes-card-header">
+                        <span class="resume-speciality">@student.Speciality</span>
+                        <h2>@student.Name</h2>
                     </div>
-                    <a class="resumes-details-button" asp-page="/Resume" asp-route-id="@student.Id">Подробнее</a>
+
+                    <div class="resumes-details">
+                        <div class="resumes-row">
+                            <span>Курс</span>
+                            <strong>@student.Course</strong>
+                        </div>
+                        <div class="resumes-row">
+                            <span>Email</span>
+                            <strong>@student.Email</strong>
+                        </div>
+                        <div class="resumes-row">
+                            <span>Телефон</span>
+                            <strong>@student.Phone</strong>
+                        </div>
+                    </div>
+
+                    <div class="resumes-technologies">
+                        @if (student.Technologies != null && student.Technologies.Length > 0)
+                        {
+                            @foreach (var tech in student.Technologies)
+                            {
+                                <span class="resume-skill">@tech</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="resumes-no-tech">Технологии не указаны</span>
+                        }
+                    </div>
+
+                    <a class="resume-details-button" asp-page="/Resume" asp-route-id="@student.Id">
+                        Подробнее
+                    </a>
                 </article>
             }
         </div>

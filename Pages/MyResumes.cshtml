@@ -1,137 +1,258 @@
 @page
 @model AjaxSergeyRazor.Pages.MyResumes
+@{
+    ViewData["Title"] = "Мои резюме";
+}
 
 <div class="my-resumes-model">
     @Html.AntiForgeryToken()
 
     <div class="my-resumes-header">
         <div>
+            <span class="my-resumes-badge">ЛИЧНЫЙ КАБИНЕТ</span>
             <h1>Мои резюме</h1>
-            <p id="my-resumes-count" class="my-resumes-count">Всего резюме: @Model.Students.Count</p>
+            <p id="my-resumes-count" class="my-resumes-count">Всего резюме: <strong>@Model.Students.Count</strong></p>
         </div>
         <a asp-page="/CreateResume" class="my-resumes-create">+ Создать резюме</a>
     </div>
 
+    <div id="my-resumes-toast" class="my-resumes-toast" hidden></div>
+
     @if (Model.Students.Count == 0)
     {
-    <div class="my-resumes-empty">
-        <h2>Пока нет резюме</h2>
-        <p>Создайте первое резюме, чтобы начать поиск работы или стажировки</p>
-        <a asp-page="/CreateResume" class="my-resumes-create">Создать резюме</a>
-    </div>
+        <div class="my-resumes-empty">
+            <h2>Пока нет резюме</h2>
+            <p>Создайте первое резюме, чтобы начать поиск работы или стажировки</p>
+            <a asp-page="/CreateResume" class="my-resumes-create">Создать резюме</a>
+        </div>
     }
     else
     {
-    <div class="my-result-list" id="my-resumes-list">
-        @foreach (var student in Model.Students)
-        {
-        <div class="my-resume-card" data-resume-id="@student.Id">
-            <div class="my-resume-card-header">
-                <h2>@student.Name</h2>
-                <span class="my-resume-speciality">@student.Speciality</span>
-            </div>
-
-            <div class="my-resume-info">
-                <div class="my-resume-row">
-                    <span>Курс</span>
-                    <strong>@student.Course</strong>
-                </div>
-                <div class="my-resume-row">
-                    <span>Email</span>
-                    <strong>@student.Email</strong>
-                </div>
-                <div class="my-resume-row">
-                    <span>Телефон</span>
-                    <strong>@student.Phone</strong>
-                </div>
-            </div>
-
-            @if (student.Technologies != null && student.Technologies.Any())
-            {
-            <div class="my-resume-technologies">
-                @foreach (var tech in student.Technologies)
-                {
-                <span class="resume-skill">@tech</span>
-                }
-            </div>
-            }
-
-            <div class="my-resume-actions">
-                <a asp-page="/Resume" asp-route-id="@student.Id" class="my-resume-view">
-                    Посмотреть
-                </a>
-                <a asp-page="/EditResume" asp-route-id="@student.Id" class="my-resume-edit">
-                    Редактировать
-                </a>
-                <button type="button" data-id="@student.Id" class="my-resume-delete">
-                    Удалить
-                </button>
-            </div>
+        <div class="my-resumes-toolbar">
+            <input type="search" id="my-resume-search" placeholder="Поиск по имени или навыку (C#, Python...)"/>
+            <select id="my-resume-filter">
+                <option value="">Все специальности</option>
+                <option value="Программирование">Программирование</option>
+                <option value="Дизайн">Дизайн</option>
+                <option value="Маркетинг">Маркетинг</option>
+            </select>
+            <select id="my-resume-sort">
+                <option value="newest">Сначала новые</option>
+                <option value="oldest">Сначала старые</option>
+                <option value="az">По алфавиту (А → Я)</option>
+                <option value="za">По алфавиту (Я → А)</option>
+            </select>
         </div>
-        }
-    </div>
 
-    <div class="my-resumes-empty" id="my-resumes-empty" hidden>
-        <h2>Все резюме удалены</h2>
-        <p>У вас пока нет опубликованных резюме</p>
-        <a asp-page="/CreateResume" class="my-resumes-create">Создать новое резюме</a>
-    </div>
+        <div class="my-result-list" id="my-resumes-list">
+            @foreach (var student in Model.Students)
+            {
+                var skillsText = student.Technologies != null ? string.Join(" ", student.Technologies) : "";
+                <div class="my-resume-card"
+                     data-resume-id="@student.Id"
+                     data-name="@student.Name"
+                     data-search="@($"{student.Name} {skillsText}".ToLowerInvariant())"
+                     data-speciality="@student.Speciality">
+                    <div class="my-resume-card-header">
+                        <div class="my-resume-title-row">
+                            <h2>@student.Name</h2>
+                            <span class="my-resume-id">#@student.Id</span>
+                        </div>
+                        <span class="my-resume-speciality">
+                            @(string.IsNullOrWhiteSpace(student.Speciality) ? "Специальность не указана" : student.Speciality)
+                        </span>
+                    </div>
+
+                    <div class="my-resume-info">
+                        <div class="my-resume-row">
+                            <span>Курс</span>
+                            <strong>@student.Course</strong>
+                        </div>
+                        <div class="my-resume-row">
+                            <span>Дата рождения</span>
+                            <strong>@student.BirthDate</strong>
+                        </div>
+                        <div class="my-resume-row">
+                            <span>Email</span>
+                            <button type="button" class="copy-contact-btn" data-copy="@student.Email" title="Нажмите, чтобы скопировать">
+                                @student.Email 📋
+                            </button>
+                        </div>
+                        <div class="my-resume-row">
+                            <span>Телефон</span>
+                            <button type="button" class="copy-contact-btn" data-copy="@student.Phone" title="Нажмите, чтобы скопировать">
+                                @student.Phone 📋
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="my-resume-technologies">
+                        @if (student.Technologies != null && student.Technologies.Any())
+                        {
+                            @foreach (var tech in student.Technologies)
+                            {
+                                <span class="resume-skill">@tech</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="my-resume-no-skills">Навыки не указаны</span>
+                        }
+                    </div>
+
+                    <div class="my-resume-actions">
+                        <a asp-page="/Resume" asp-route-id="@student.Id" class="my-resume-view">
+                            Посмотреть
+                        </a>
+                        <a asp-page="/EditResume" asp-route-id="@student.Id" class="my-resume-edit">
+                            Редактировать
+                        </a>
+                        <button type="button" data-id="@student.Id" class="my-resume-delete">
+                            Удалить резюме
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="my-resumes-empty" id="my-resumes-empty" hidden>
+            <h2>Резюме не найдены</h2>
+            <p>Попробуйте изменить параметры поиска или создайте новое резюме</p>
+            <a asp-page="/CreateResume" class="my-resumes-create">Создать новое резюме</a>
+        </div>
     }
 </div>
 
-<script>
-    const deleteUrl = '@Url.Page("/CreateResume", "Delete")';
-    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
-    const token = tokenInput ? tokenInput.value : '';
-    const resumeList = document.getElementById("my-resumes-list");
-    const emptyState = document.getElementById("my-resumes-empty");
-    const resumeCount = document.getElementById("my-resumes-count");
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+            const token = tokenInput ? tokenInput.value : '';
+            const resumeList = document.getElementById("my-resumes-list");
+            const emptyState = document.getElementById("my-resumes-empty");
+            const resumeCount = document.getElementById("my-resumes-count");
+            const toast = document.getElementById("my-resumes-toast");
+            const searchInput = document.getElementById("my-resume-search");
+            const filterSelect = document.getElementById("my-resume-filter");
+            const sortSelect = document.getElementById("my-resume-sort");
 
-    document.querySelectorAll(".my-resume-delete").forEach(button => {
-        button.addEventListener("click", async () => {
-            const id = button.dataset.id;
-            const isConfirmed = confirm("Вы действительно хотите удалить резюме?");
-            if (!isConfirmed) return;
+            function showToast(message, isError = false) {
+                if (!toast) return;
+                toast.textContent = message;
+                toast.className = `my-resumes-toast ${isError ? "error" : "success"}`;
+                toast.hidden = false;
+                setTimeout(() => { toast.hidden = true; }, 3000);
+            }
 
-            button.disabled = true;
-            button.textContent = "Удаление...";
+            // Поиск, фильтрация и сортировка карточек
+            function applyFiltersAndSort() {
+                const query = (searchInput?.value || "").trim().toLowerCase();
+                const spec = filterSelect?.value || "";
+                const sortBy = sortSelect?.value || "newest";
+                const cards = Array.from(document.querySelectorAll(".my-resume-card"));
 
-            try {
-                const url = new URL(deleteUrl, window.location.origin);
-                url.searchParams.set("id", id);
+                cards.sort((a, b) => {
+                    const idA = parseInt(a.getAttribute("data-resume-id"), 10) || 0;
+                    const idB = parseInt(b.getAttribute("data-resume-id"), 10) || 0;
+                    const nameA = (a.getAttribute("data-name") || "").trim();
+                    const nameB = (b.getAttribute("data-name") || "").trim();
 
-                const response = await fetch(url, {
-                    method: "POST",
-                    headers: {
-                        "RequestVerificationToken": token
+                    if (sortBy === "oldest") {
+                        return idA - idB;
+                    }
+                    if (sortBy === "az") {
+                        return nameA.localeCompare(nameB, "ru", { sensitivity: "base" });
+                    }
+                    if (sortBy === "za") {
+                        return nameB.localeCompare(nameA, "ru", { sensitivity: "base" });
+                    }
+                    return idB - idA;
+                });
+
+                let visible = 0;
+
+                cards.forEach(card => {
+                    const searchAttr = card.getAttribute("data-search") || "";
+                    const specAttr = card.getAttribute("data-speciality") || "";
+                    const matchText = !query || searchAttr.includes(query);
+                    const matchSpec = !spec || specAttr === spec;
+                    const isVisible = matchText && matchSpec;
+
+                    card.style.display = isVisible ? "" : "none";
+                    if (isVisible) visible++;
+
+                    if (resumeList) {
+                        resumeList.appendChild(card);
                     }
                 });
 
-                if (!response.ok) throw new Error("Ошибка запроса");
-
-                const result = await response.json();
-
-                if (result.success) {
-                    const card = document.querySelector(`.my-resume-card[data-resume-id="${id}"]`);
-                    if (card) card.remove();
-
-                    const remaining = document.querySelectorAll(".my-resume-card").length;
-                    resumeCount.textContent = `Всего резюме: ${remaining}`;
-
-                    if (remaining === 0) {
-                        if (resumeList) resumeList.remove();
-                        if (emptyState) emptyState.hidden = false;
-                    }
-                } else {
-                    alert(result.message || "Не удалось удалить резюме");
-                    button.disabled = false;
-                    button.textContent = "Удалить";
+                if (resumeCount) {
+                    resumeCount.innerHTML = `Показано резюме: <strong>${visible}</strong> из <strong>${cards.length}</strong>`;
                 }
-            } catch (err) {
-                alert(`Произошла ошибка при удалении резюме: ${err.message}`);
-                button.disabled = false;
-                button.textContent = "Удалить";
+                if (emptyState) {
+                    emptyState.hidden = visible > 0;
+                }
             }
+
+            searchInput?.addEventListener("input", applyFiltersAndSort);
+            filterSelect?.addEventListener("change", applyFiltersAndSort);
+            sortSelect?.addEventListener("change", applyFiltersAndSort);
+
+            // Копирование Email и телефона в буфер обмена
+            document.querySelectorAll(".copy-contact-btn").forEach(btn => {
+                btn.addEventListener("click", async () => {
+                    const value = btn.getAttribute("data-copy");
+                    if (!value) return;
+                    await navigator.clipboard.writeText(value);
+                    showToast(`Скопировано: ${value}`);
+                });
+            });
+
+            // AJAX-удаление резюме
+            document.querySelectorAll(".my-resume-delete").forEach(button => {
+                button.addEventListener("click", async () => {
+                    const id = button.getAttribute("data-id");
+                    if (!confirm("Вы действительно хотите удалить это резюме?")) return;
+
+                    button.disabled = true;
+                    button.textContent = "Удаление...";
+
+                    try {
+                        const response = await fetch(`?handler=Delete&id=${id}`, {
+                            method: "POST",
+                            headers: { "RequestVerificationToken": token }
+                        });
+
+                        if (!response.ok) throw new Error("Ошибка сервера");
+                        const result = await response.json();
+
+                        if (result.success) {
+                            const card = document.querySelector(`.my-resume-card[data-resume-id="${id}"]`);
+                            if (card) {
+                                card.classList.add("is-removing");
+                                await new Promise(resolve => setTimeout(resolve, 260));
+                                card.remove();
+                            }
+
+                            showToast("Резюме успешно удалено");
+                            applyFiltersAndSort();
+
+                            if (document.querySelectorAll(".my-resume-card").length === 0) {
+                                resumeList?.remove();
+                                document.querySelector(".my-resumes-toolbar")?.remove();
+                            }
+                        } else {
+                            showToast(result.message || "Не удалось удалить резюме", true);
+                            button.disabled = false;
+                            button.textContent = "Удалить резюме";
+                        }
+                    } catch (err) {
+                        showToast(`Ошибка при удалении: ${err.message}`, true);
+                        button.disabled = false;
+                        button.textContent = "Удалить резюме";
+                    }
+                });
+            });
         });
-    });
-</script>
+    </script>
+}

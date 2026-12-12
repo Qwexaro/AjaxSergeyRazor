@@ -62,6 +62,53 @@ body {
     padding-top: 32px;
 }
 
+/* В начало site.css сразу после :root */
+:root[data-theme="light"] {
+    color-scheme: light;
+    --bg-base: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-surface-elevated: #f1f5f9;
+    --bg-input: #f8fafc;
+
+    --border-subtle: rgba(15, 23, 42, 0.1);
+    --border-strong: rgba(15, 23, 42, 0.22);
+
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+
+    --accent-primary: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: rgba(37, 99, 235, 0.1);
+    --accent-glow: rgba(37, 99, 235, 0.2);
+
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+    --danger-soft: rgba(220, 38, 38, 0.1);
+
+    --success: #059669;
+    --success-soft: rgba(5, 150, 105, 0.12);
+
+    --shadow-card: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .site-header {
+    background: rgba(248, 250, 252, 0.85);
+}
+
+[data-theme="light"] .home-hero,
+[data-theme="light"] .my-resume-card {
+    background: var(--bg-surface);
+}
+
+[data-theme="light"] .resume-skill,
+[data-theme="light"] .my-resume-speciality,
+[data-theme="light"] .home-label,
+[data-theme="light"] .about-label,
+[data-theme="light"] .my-resumes-badge {
+    color: var(--accent-primary);
+}
+
 /* ==========================================================================
    HEADER И НАВИГАЦИЯ
    ========================================================================== */
@@ -186,7 +233,7 @@ body {
     position: relative;
     overflow: hidden;
     background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.18), transparent 55%),
-    linear-gradient(145deg, #131c31 0%, #0f172a 100%);
+        linear-gradient(145deg, #131c31 0%, #0f172a 100%);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-xl);
     padding: 72px 56px;
@@ -437,8 +484,8 @@ form.auth-container button:hover {
     margin-bottom: 20px;
 }
 
-.form-group > label,
-.edit-field > label {
+.form-group>label,
+.edit-field>label {
     display: block;
     font-size: 14px;
     font-weight: 600;
@@ -467,6 +514,7 @@ form.auth-container button:hover {
     color: var(--text-primary);
     transition: var(--transition);
 }
+
 .form-group input:focus,
 .form-group select:focus,
 .edit-field input:focus,
@@ -475,6 +523,7 @@ form.auth-container button:hover {
     border-color: var(--accent-primary);
     box-shadow: 0 0 0 3px var(--accent-soft);
 }
+
 /* Чекбоксы и радиокнопки */
 .speciality,
 .speciality-options,
@@ -485,6 +534,7 @@ form.auth-container button:hover {
     border-radius: var(--radius-md);
     line-height: 2;
 }
+
 .speciality input[type="radio"],
 .speciality input[type="checkbox"],
 .speciality-options input[type="radio"],
@@ -496,6 +546,7 @@ form.auth-container button:hover {
     margin: 0 8px 0 0;
     cursor: pointer;
 }
+
 .speciality label,
 .speciality-options label,
 .technologies-options label {
@@ -504,6 +555,7 @@ form.auth-container button:hover {
     color: var(--text-primary);
     cursor: pointer;
 }
+
 .form-button {
     width: 100%;
     height: 48px;
@@ -517,14 +569,17 @@ form.auth-container button:hover {
     margin-bottom: 12px;
     transition: var(--transition);
 }
+
 .form-button:hover:not(:disabled) {
     background: var(--accent-hover);
     box-shadow: 0 6px 20px var(--accent-glow);
 }
+
 .form-button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
 .clear-button {
     display: inline-flex;
     align-items: center;
@@ -541,20 +596,24 @@ form.auth-container button:hover {
     cursor: pointer;
     transition: var(--transition);
 }
+
 .clear-button:hover {
     background: rgba(255, 255, 255, 0.05);
     color: var(--text-primary);
     border-color: var(--text-secondary);
 }
+
 .edit-actions {
     display: flex;
     gap: 12px;
     margin-top: 28px;
 }
+
 .edit-actions .home-button,
 .edit-actions .clear-button {
     flex: 1;
 }
+
 /* Статус отправки и динамические карточки студентов */
 .status {
     margin-top: 16px;
@@ -563,19 +622,23 @@ form.auth-container button:hover {
     color: #60a5fa;
     text-align: center;
 }
+
 #result {
     display: none;
     margin-top: 24px;
 }
+
 .students-section {
     margin-top: 40px;
     padding-top: 28px;
     border-top: 1px solid var(--border-subtle);
 }
+
 .students-section h2 {
     font-size: 20px;
     margin: 0 0 16px;
 }
+
 .student-card {
     padding: 20px;
     margin-bottom: 16px;
@@ -583,32 +646,38 @@ form.auth-container button:hover {
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
 }
+
 .student-card-header h2 {
     margin: 0 0 4px;
     font-size: 18px;
     color: var(--text-primary);
 }
+
 .student-card-header p {
     margin: 0 0 14px;
     font-size: 14px;
     font-weight: 600;
     color: #60a5fa;
 }
+
 .student-info {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 16px;
     font-size: 14px;
 }
+
 .info-item span {
     color: var(--text-muted);
     display: block;
     font-size: 12px;
 }
+
 .info-item strong {
     color: var(--text-primary);
     font-weight: 600;
 }
+
 .delete-button {
     margin-top: 16px;
     padding: 8px 14px;
@@ -621,10 +690,12 @@ form.auth-container button:hover {
     cursor: pointer;
     transition: var(--transition);
 }
+
 .delete-button:hover {
     background: var(--danger);
     color: #ffffff;
 }
+
 /* ==========================================================================
 КАТАЛОГ РЕЗЮМЕ И ДЕТАЛЬНАЯ СТРАНИЦА
 ========================================================================== */
@@ -636,21 +707,25 @@ form.auth-container button:hover {
     gap: 16px;
     margin-bottom: 24px;
 }
+
 .resumes-heading h1 {
     margin: 0;
     font-size: 32px;
     font-weight: 800;
 }
+
 .resumes-count {
     color: var(--text-secondary);
     font-size: 14px;
     margin-bottom: 20px;
 }
+
 .resumes-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
 }
+
 .resumes-card {
     padding: 26px;
     border: 1px solid var(--border-subtle);
@@ -659,27 +734,32 @@ form.auth-container button:hover {
     overflow-wrap: anywhere;
     transition: var(--transition);
 }
+
 .resumes-card:hover {
     border-color: rgba(59, 130, 246, 0.5);
     transform: translateY(-2px);
     box-shadow: var(--shadow-card);
 }
+
 .resumes-card h2 {
     margin: 6px 0;
     font-size: 22px;
     color: var(--text-primary);
 }
+
 .resume-speciality {
     color: #60a5fa;
     font-weight: 600;
     font-size: 15px;
 }
+
 .resumes-details {
     margin-top: 16px;
     color: var(--text-secondary);
     font-size: 14px;
     line-height: 1.65;
 }
+
 .resume-empty {
     padding: 44px 24px;
     border: 1px dashed var(--border-strong);
@@ -688,15 +768,18 @@ form.auth-container button:hover {
     color: var(--text-secondary);
     text-align: center;
 }
+
 .resume-empty a {
     color: #60a5fa;
     font-weight: 600;
 }
+
 .resumes-detail-page {
     max-width: 820px;
     margin: 24px auto 48px;
     padding: 0 24px;
 }
+
 .resume-back-link {
     display: inline-flex;
     align-items: center;
@@ -708,9 +791,11 @@ form.auth-container button:hover {
     font-weight: 600;
     transition: var(--transition);
 }
+
 .resume-back-link:hover {
     color: var(--text-primary);
 }
+
 .resume-detail-card {
     padding: 36px;
     background: var(--bg-surface);
@@ -718,30 +803,36 @@ form.auth-container button:hover {
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-card);
 }
+
 .resume-detail-card h1 {
     margin: 8px 0;
     font-size: 34px;
     font-weight: 800;
     letter-spacing: -0.5px;
 }
+
 .resume-course {
     color: var(--text-secondary);
 }
+
 .resume-detail-section {
     margin: 28px 0 0;
     padding-top: 24px;
     border-top: 1px solid var(--border-subtle);
 }
+
 .resume-detail-section h2 {
     margin: 0 0 16px;
     font-size: 18px;
     color: var(--text-primary);
 }
+
 .resume-skills {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
 }
+
 .resume-skill {
     padding: 7px 14px;
     border-radius: var(--radius-sm);
@@ -751,6 +842,7 @@ form.auth-container button:hover {
     font-size: 14px;
     font-weight: 600;
 }
+
 .resume-details-button {
     display: inline-flex;
     align-items: center;
@@ -766,11 +858,13 @@ form.auth-container button:hover {
     font-weight: 600;
     transition: var(--transition);
 }
+
 .resume-details-button:hover {
     border-color: var(--accent-primary);
     background: var(--accent-primary);
     color: #ffffff;
 }
+
 /* Поиск по резюме */
 .resume-search-form {
     display: grid;
@@ -782,16 +876,19 @@ form.auth-container button:hover {
     border-radius: var(--radius-lg);
     background: var(--bg-surface);
 }
+
 .search-field {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
+
 .search-field label {
     font-size: 13px;
     font-weight: 600;
     color: var(--text-secondary);
 }
+
 .search-field input,
 .search-field select {
     width: 100%;
@@ -804,18 +901,21 @@ form.auth-container button:hover {
     font-size: 15px;
     transition: var(--transition);
 }
+
 .search-field input:focus,
 .search-field select:focus {
     outline: none;
     border-color: var(--accent-primary);
     box-shadow: 0 0 0 3px var(--accent-soft);
 }
+
 .search-actions {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 16px;
 }
+
 .search-reset {
     color: var(--text-secondary);
     text-decoration: none;
@@ -823,9 +923,11 @@ form.auth-container button:hover {
     font-weight: 600;
     transition: var(--transition);
 }
+
 .search-reset:hover {
     color: var(--accent-primary);
 }
+
 /* ==========================================================================
 О ПРОЕКТЕ (ABOUT)
 ========================================================================== */
@@ -834,9 +936,11 @@ form.auth-container button:hover {
     margin: 32px auto 60px;
     padding: 0 24px;
 }
+
 .about-header {
     margin-bottom: 48px;
 }
+
 .about-label {
     display: inline-block;
     padding: 5px 10px;
@@ -849,6 +953,7 @@ form.auth-container button:hover {
     margin-bottom: 14px;
     text-transform: uppercase;
 }
+
 .about-header h1 {
     font-size: 40px;
     font-weight: 800;
@@ -856,27 +961,32 @@ form.auth-container button:hover {
     margin: 0 0 16px;
     color: var(--text-primary);
 }
+
 .about-lead {
     font-size: 19px;
     line-height: 1.6;
     color: var(--text-secondary);
     margin: 0;
 }
+
 .about-section {
     margin-bottom: 44px;
 }
+
 .about-section h2 {
     font-size: 22px;
     font-weight: 700;
     color: var(--text-primary);
     margin: 0 0 14px;
 }
+
 .about-section p {
     font-size: 16px;
     line-height: 1.7;
     color: var(--text-secondary);
     margin: 0 0 16px;
 }
+
 .about-features {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -885,24 +995,28 @@ form.auth-container button:hover {
     padding-top: 24px;
     border-top: 1px solid var(--border-subtle);
 }
+
 .about-feature {
     padding: 20px;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
 }
+
 .about-feature h3 {
     font-size: 16px;
     font-weight: 700;
     color: var(--text-primary);
     margin: 0 0 8px;
 }
+
 .about-feature p {
     font-size: 14px;
     line-height: 1.6;
     color: var(--text-secondary);
     margin: 0;
 }
+
 /* ==========================================================================
 АДАПТИВНОСТЬ (MOBILE)
 ========================================================================== */
@@ -914,38 +1028,47 @@ form.auth-container button:hover {
         flex-direction: column;
         gap: 14px;
     }
+
     .site-nav {
         gap: 8px 12px;
     }
+
     .site-nav a {
         font-size: 14px;
     }
+
     .footer-container {
         align-items: flex-start;
         flex-direction: column;
         gap: 12px;
     }
+
     .home-hero {
         padding: 40px 24px;
     }
+
     .home-hero h1 {
         font-size: 30px;
     }
+
     .home-features,
     .resumes-grid,
     .about-features,
     .student-info {
         grid-template-columns: 1fr;
     }
+
     .resume-detail-card,
     .form-container,
     .auth-container {
         padding: 24px;
     }
+
     .edit-actions {
         flex-direction: column;
     }
 }
+
 @media (max-width: 650px) {
     .resume-search-form {
         grid-template-columns: 1fr;
@@ -1550,7 +1673,7 @@ form.auth-container button:hover {
     gap: 8px;
 }
 
-.edit-field > label {
+.edit-field>label {
     font-size: 13px;
     font-weight: 600;
     color: var(--text-secondary);
@@ -1580,7 +1703,6 @@ form.auth-container button:hover {
     box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-/* Чипсы для радиокнопок и чекбоксов */
 .option-pills {
     display: flex;
     flex-wrap: wrap;
@@ -1617,7 +1739,7 @@ form.auth-container button:hover {
     color: var(--text-primary);
 }
 
-.option-pill input:checked + span {
+.option-pill input:checked+span {
     background: var(--accent-soft);
     border-color: var(--accent-primary);
     color: #60a5fa;
@@ -1640,4 +1762,363 @@ form.auth-container button:hover {
     height: 44px;
     padding: 0 24px;
     white-space: nowrap;
+}
+
+.my-resumes-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    margin-bottom: 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    color: #60a5fa;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.my-resumes-toast {
+    padding: 12px 18px;
+    margin-bottom: 20px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    animation: fadeInToast 0.2s ease;
+}
+
+.my-resumes-toast.success {
+    background: var(--success-soft);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #34d399;
+}
+
+.my-resumes-toast.error {
+    background: var(--danger-soft);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #f87171;
+}
+
+@keyframes fadeInToast {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.my-resume-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(165deg, #131c31 0%, var(--bg-surface) 100%);
+    transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.my-resume-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-primary), #60a5fa);
+    opacity: 0.75;
+    transition: var(--transition);
+}
+
+.my-resume-card:hover::before {
+    opacity: 1;
+}
+
+.my-resume-card.is-removing {
+    opacity: 0;
+    transform: scale(0.95);
+    pointer-events: none;
+}
+
+.my-resume-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.my-resume-title-row h2 {
+    margin: 0;
+}
+
+.my-resume-id {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--bg-input);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+}
+
+.my-resume-speciality {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    font-size: 13px;
+}
+
+.my-resume-no-skills {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+@media (max-width: 760px) {
+    .my-result-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================================================
+   СТРАНИЦА ПРОФИЛЯ (PROFILE)
+   ========================================================================== */
+.profile-container {
+    max-width: 680px;
+    margin: 24px auto 60px;
+    padding: 0 24px;
+}
+
+.profile-container h1 {
+    margin: 0 0 6px;
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.profile-container>p {
+    margin: 0 0 24px;
+    color: var(--text-secondary);
+}
+
+.profile-card {
+    padding: 28px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card);
+}
+
+.profile-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    color: #60a5fa;
+    font-size: 24px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+}
+
+.profile-card h2 {
+    margin: 0 0 18px;
+    font-size: 22px;
+}
+
+.profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.profile-info-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+}
+
+.profile-info-item span {
+    color: var(--text-muted);
+}
+
+.profile-container hr {
+    border: none;
+    border-top: 1px solid var(--border-subtle);
+    margin: 32px 0;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.profile-actions a {
+    flex: 1;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.profile-actions a:hover {
+    border-color: var(--accent-primary);
+    background: var(--accent-soft);
+    color: #60a5fa;
+}
+
+/* Кнопка смены темы */
+.theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 16px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.theme-toggle-btn:hover {
+    border-color: var(--accent-primary);
+    background: var(--accent-soft);
+}
+
+/* Панель живого поиска и фильтрации на MyResumes */
+.my-resumes-toolbar {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.my-resumes-toolbar input,
+.my-resumes-toolbar select {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 14px;
+    transition: var(--transition);
+}
+
+.my-resumes-toolbar input:focus,
+.my-resumes-toolbar select:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Кнопка копирования контактов */
+.copy-contact-btn {
+    background: none;
+    border: none;
+    padding: 2px 6px;
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.copy-contact-btn:hover {
+    background: var(--accent-soft);
+    color: var(--accent-primary);
+}
+
+@media (max-width: 650px) {
+    .my-resumes-toolbar {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================================================
+   КАТАЛОГ: СОРТИРОВКА И КАРТОЧКИ ВЛАДЕЛЬЦА
+   ========================================================================== */
+.catalog-search-form {
+    grid-template-columns: 1fr 200px 210px auto;
+}
+
+.catalog-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.owner-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--success-soft);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: var(--success);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.resumes-card.is-own-resume {
+    border-color: rgba(59, 130, 246, 0.35);
+}
+
+@media (max-width: 900px) {
+    .catalog-search-form {
+        grid-template-columns: 1fr;
+    }
+}
+
+.detail-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 190px;
+    height: 44px;
+    padding: 0 22px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    background: var(--danger-soft);
+    color: #f87171;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: var(--transition);
+}
+
+.detail-delete-button:hover:not(:disabled) {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #ffffff;
+}
+
+.detail-delete-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }

@@ -1,62 +1,87 @@
 @page
 @model AjaxSergeyRazor.Pages.ResumesModel
+@{
+    ViewData["Title"] = "Каталог резюме";
+}
 
 <div class="resumes-page">
+    @Html.AntiForgeryToken()
+
     <div class="resumes-heading">
         <div>
-            <p class="home-label">COLLEGEJOB</p>
+            <span class="home-label">КАТАЛОГ</span>
             <h1>Каталог резюме</h1>
-            <p class="resumes-subtitle">Знакомься со специалистами и их навыками</p>
+            <p class="resumes-subtitle">Найдите подходящего кандидата по специальности или навыкам</p>
         </div>
-
-        <a class="home-button" asp-page="/CreateResume">+ Создать резюме</a>
+        <a asp-page="/CreateResume" class="home-button">+ Создать резюме</a>
     </div>
 
-    <form method="get" class="resume-search-form">
+    <div id="catalog-toast" class="my-resumes-toast" hidden></div>
+
+    <form method="get" class="resume-search-form catalog-search-form">
         <div class="search-field">
-            <label for="search">Имя кандидата</label>
-            <input type="text" id="search" name="search" value="@Model.Search" placeholder="Например: Сергей">
+            <label for="search">Поиск по имени или навыку</label>
+            <input type="text" id="search" name="search" value="@Model.Search" placeholder="Например: Иван или C#"/>
         </div>
 
         <div class="search-field">
             <label for="specialityFilter">Специальность</label>
-            <select name="specialityFilter" id="specialityFilter">
+            <select id="specialityFilter" name="specialityFilter">
                 <option value="">Все специальности</option>
-                @foreach (string speciality in Model.Specialities)
+                @foreach (var spec in Model.Specialities)
                 {
-                    <option value="@speciality" selected="@(Model.SpecialityFilter == speciality)">
-                        @speciality
-                    </option>
+                    <option value="@spec" selected="@(Model.SpecialityFilter == spec ? "selected" : null)">@spec</option>
                 }
             </select>
         </div>
 
+        <div class="search-field">
+            <label for="sortOrder">Сортировка</label>
+            <select id="sortOrder" name="sortOrder" onchange="this.form.submit()">
+                <option value="newest" selected="@(Model.SortOrder == "newest" ? "selected" : null)">Сначала новые</option>
+                <option value="oldest" selected="@(Model.SortOrder == "oldest" ? "selected" : null)">Сначала старые</option>
+                <option value="az" selected="@(Model.SortOrder == "az" ? "selected" : null)">По алфавиту (А → Я)</option>
+                <option value="za" selected="@(Model.SortOrder == "za" ? "selected" : null)">По алфавиту (Я → А)</option>
+            </select>
+        </div>
+
         <div class="search-actions">
-            <button type="submit" class="home-button">Найти резюме</button>
-            <a class="search-reset" asp-page="/Resumes">Сбросить</a>
+            <button type="submit" class="home-button">Найти</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Search) || !string.IsNullOrWhiteSpace(Model.SpecialityFilter) || Model.SortOrder != "newest")
+            {
+                <a asp-page="/Resumes" class="search-reset">Сбросить</a>
+            }
         </div>
     </form>
 
-    <p class="resumes-count">
-        Всего резюме: @Model.Students.Count
-    </p>
+    <p class="resumes-count" id="catalog-count">Найдено резюме: <strong>@Model.Students.Count</strong></p>
 
-    @if (Model.Students.Count == 0)
+    @if (!Model.Students.Any())
     {
         <div class="resume-empty">
-            <h2>Пока нет резюме :(</h2>
-            <p>Стань первым — заполни свою анкету или измени параметры поиска</p>
-            <a class="home-button" asp-page="/CreateResume">Создать первое резюме</a>
+            <h2>Резюме не найдены</h2>
+            <p>Попробуйте изменить параметры поиска или создайте новое резюме.</p>
+            <a asp-page="/CreateResume" class="home-button">Создать резюме</a>
         </div>
     }
     else
     {
-        <div class="resumes-grid">
+        <div class="resumes-grid" id="catalog-grid">
             @foreach (var student in Model.Students)
             {
-                <article class="resumes-card">
+                var isOwner = !string.IsNullOrEmpty(Model.CurrentUserId) && student.UserId == Model.CurrentUserId;
+
+                <div class="resumes-card @(isOwner ? "is-own-resume" : "")" data-resume-id="@student.Id">
                     <div class="resumes-card-header">
-                        <span class="resume-speciality">@student.Speciality</span>
+                        <div class="catalog-card-top">
+                            <span class="resume-speciality">
+                                @(string.IsNullOrWhiteSpace(student.Speciality) ? "Специальность не указана" : student.Speciality)
+                            </span>
+                            @if (isOwner)
+                            {
+                                <span class="owner-badge">Ваше резюме</span>
+                            }
+                        </div>
                         <h2>@student.Name</h2>
                     </div>
 
@@ -76,7 +101,7 @@
                     </div>
 
                     <div class="resumes-technologies">
-                        @if (student.Technologies != null && student.Technologies.Length > 0)
+                        @if (student.Technologies != null && student.Technologies.Any())
                         {
                             @foreach (var tech in student.Technologies)
                             {
@@ -85,15 +110,91 @@
                         }
                         else
                         {
-                            <span class="resumes-no-tech">Технологии не указаны</span>
+                            <span class="resumes-no-tech">Навыки не указаны</span>
                         }
                     </div>
 
-                    <a class="resume-details-button" asp-page="/Resume" asp-route-id="@student.Id">
-                        Подробнее
-                    </a>
-                </article>
+                    <div class="my-resume-actions">
+                        <a asp-page="/Resume" asp-route-id="@student.Id" class="my-resume-view">
+                            Подробнее
+                        </a>
+
+                        @if (isOwner)
+                        {
+                            <a asp-page="/EditResume" asp-route-id="@student.Id" class="my-resume-edit">
+                                Редактировать
+                            </a>
+                            <button type="button" data-id="@student.Id" class="my-resume-delete catalog-delete-btn">
+                                Удалить
+                            </button>
+                        }
+                    </div>
+                </div>
             }
         </div>
     }
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+            const token = tokenInput ? tokenInput.value : '';
+            const toast = document.getElementById("catalog-toast");
+            const countEl = document.getElementById("catalog-count");
+
+            function showToast(message, isError = false) {
+                if (!toast) return;
+                toast.textContent = message;
+                toast.className = `my-resumes-toast ${isError ? "error" : "success"}`;
+                toast.hidden = false;
+                setTimeout(() => { toast.hidden = true; }, 3000);
+            }
+
+            document.querySelectorAll(".catalog-delete-btn").forEach(button => {
+                button.addEventListener("click", async () => {
+                    const id = button.getAttribute("data-id");
+                    if (!confirm("Вы действительно хотите удалить своё резюме?")) return;
+
+                    button.disabled = true;
+                    button.textContent = "Удаление...";
+
+                    try {
+                        const response = await fetch(`?handler=Delete&id=${id}`, {
+                            method: "POST",
+                            headers: { "RequestVerificationToken": token }
+                        });
+
+                        if (!response.ok) throw new Error("Ошибка сервера");
+                        const result = await response.json();
+
+                        if (result.success) {
+                            const card = document.querySelector(`.resumes-card[data-resume-id="${id}"]`);
+                            if (card) {
+                                card.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+                                card.style.opacity = "0";
+                                card.style.transform = "scale(0.95)";
+                                await new Promise(resolve => setTimeout(resolve, 250));
+                                card.remove();
+                            }
+
+                            const remaining = document.querySelectorAll(".resumes-card").length;
+                            if (countEl) {
+                                countEl.innerHTML = `Найдено резюме: <strong>${remaining}</strong>`;
+                            }
+                            showToast("Ваше резюме успешно удалено из каталога");
+                        } else {
+                            showToast(result.message || "Не удалось удалить резюме", true);
+                            button.disabled = false;
+                            button.textContent = "Удалить";
+                        }
+                    } catch (err) {
+                        showToast(`Ошибка при удалении: ${err.message}`, true);
+                        button.disabled = false;
+                        button.textContent = "Удалить";
+                    }
+                });
+            });
+        });
+    </script>
+}

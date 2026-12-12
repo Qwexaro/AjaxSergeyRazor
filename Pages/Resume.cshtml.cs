@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using AjaxSergeyRazor.Data;
 using AjaxSergeyRazor.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -8,28 +9,53 @@ namespace AjaxSergeyRazor.Pages;
 
 public class ResumeModel(ApplicationDbContext context) : PageModel
 {
+    private readonly ApplicationDbContext _context = context;
+
     public Student Resume { get; set; } = new();
+    public bool IsOwner { get; set; }
+
     public async Task<IActionResult> OnGetAsync(int id)
     {
-        var student = await context.Students
+        var student = await _context.Students
             .AsNoTracking()
-            .FirstOrDefaultAsync(student => student.Id == id);
-        if (student == null) 
+            .FirstOrDefaultAsync(s => s.Id == id);
+
+        if (student == null)
         {
             return NotFound();
         }
+
         Resume = student;
+
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        IsOwner = !string.IsNullOrEmpty(currentUserId) && student.UserId == currentUserId;
+
         return Page();
     }
-    // public Student? Resume { get; set; } = null;
-    // public IActionResult OnGet(int id) 
-    // {
-    //     Resume = CreateResumeModel.Students
-    //     .FirstOrDefault(student => student.Id == id);
-    //     if (Resume == null) 
-    //     {
-    //         return NotFound();
-    //     }
-    //     return Page();
-    // }
+
+    public async Task<IActionResult> OnPostDeleteAsync(int id)
+    {
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(currentUserId))
+        {
+            return new JsonResult(new { success = false, message = "Необходима авторизация" });
+        }
+
+        var student = await _context.Students
+            .FirstOrDefaultAsync(s => s.Id == id && s.UserId == currentUserId);
+
+        if (student == null)
+        {
+            return new JsonResult(new
+            {
+                success = false,
+                message = "Резюме не найдено или у вас нет прав на его удаление"
+            });
+        }
+
+        _context.Students.Remove(student);
+        await _context.SaveChangesAsync();
+
+        return new JsonResult(new { success = true });
+    }
 }

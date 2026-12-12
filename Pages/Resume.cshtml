@@ -1,44 +1,53 @@
 @page "{id:int}"
 @model AjaxSergeyRazor.Pages.ResumeModel
+@{
+    ViewData["Title"] = Model.Resume.Name ?? "Резюме";
+}
 
 <div class="resumes-detail-page">
+    @Html.AntiForgeryToken()
+
     <a class="resume-back-link" asp-page="/Resumes">
-        ← Вернуться в каталог
+        ← Назад в каталог резюме
     </a>
 
-    <article class="resume-detail-card">
-        <p class="resume-speciality">
-            @Model.Resume?.Speciality
-        </p>
-        <h1>@Model.Resume?.Name</h1>
-        <p class="resume-course">@Model.Resume?.Course</p>
+    <div class="resume-detail-card">
+        <div class="catalog-card-top">
+            <span class="resume-speciality">
+                @(string.IsNullOrWhiteSpace(Model.Resume.Speciality) ? "Специальность не указана" : Model.Resume.Speciality)
+            </span>
+            @if (Model.IsOwner)
+            {
+                <span class="owner-badge">Ваше резюме</span>
+            }
+        </div>
 
-        <section class="resume-detail-section">
-            <h2>Контактная информация</h2>
+        <h1>@Model.Resume.Name</h1>
+        <p class="resume-course">@Model.Resume.Course</p>
+
+        <div class="resume-detail-section">
+            <h2>Личная информация и контакты</h2>
             <div class="resume-info-grid">
                 <p>
-                    <strong>Email:</strong>
-                    <span>@Model.Resume?.Email</span>
+                    <strong>Дата рождения</strong> <span>@Model.Resume.BirthDate</span>
                 </p>
                 <p>
-                    <strong>Телефон:</strong>
-                    <span>@Model.Resume?.Phone</span>
+                    <strong>Email</strong> <span>@Model.Resume.Email</span>
                 </p>
                 <p>
-                    <strong>Дата рождения:</strong>
-                    <span>@(string.IsNullOrWhiteSpace(Model.Resume?.BirthDate) ? "Не указана" : Model.Resume?.BirthDate)</span>
+                    <strong>Телефон</strong> <span>@Model.Resume.Phone</span>
                 </p>
             </div>
-        </section>
+        </div>
 
-        <section class="resume-detail-section">
+        <div class="resume-detail-section">
             <h2>Технологии и навыки</h2>
-            @if (Model.Resume?.Technologies != null && Model.Resume.Technologies.Length > 0)
+            @if (Model.Resume.Technologies != null && Model.Resume.Technologies.Any())
             {
                 <div class="resume-skills">
-                    @foreach (string technology in Model.Resume.Technologies)
+                    @foreach (var tech in Model.Resume.Technologies)
                     {
-                        <span class="resume-skill">@technology</span>
+                        <span class="resume-skill">@tech</span>
                     }
                 </div>
             }
@@ -46,15 +55,58 @@
             {
                 <p class="resumes-no-tech">Навыки не указаны</p>
             }
-        </section>
-
-        <div class="resume-detail-actions">
-            <a class="home-button" asp-page="/EditResume" asp-route-id="@Model.Resume?.Id">
-                Редактировать резюме
-            </a>
-            <a class="clear-button" asp-page="/Resumes">
-                Вернуться в каталог
-            </a>
         </div>
-    </article>
+
+        @if (Model.IsOwner)
+        {
+            <div class="resume-detail-actions">
+                <a class="home-button" asp-page="/EditResume" asp-route-id="@Model.Resume.Id">
+                    Редактировать
+                </a>
+                <button type="button" id="detail-delete-btn" data-id="@Model.Resume.Id" class="detail-delete-button">
+                    Удалить резюме
+                </button>
+            </div>
+        }
+    </div>
 </div>
+
+@if (Model.IsOwner)
+{
+    @section Scripts {
+        <script>
+            document.getElementById("detail-delete-btn")?.addEventListener("click", async function () {
+                const id = this.getAttribute("data-id");
+                if (!confirm("Вы действительно хотите удалить это резюме?")) return;
+
+                const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                const token = tokenInput ? tokenInput.value : '';
+
+                this.disabled = true;
+                this.textContent = "Удаление...";
+
+                try {
+                    const response = await fetch(`?handler=Delete&id=${id}`, {
+                        method: "POST",
+                        headers: { "RequestVerificationToken": token }
+                    });
+
+                    if (!response.ok) throw new Error("Ошибка сервера");
+                    const result = await response.json();
+
+                    if (result.success) {
+                        window.location.href = "/MyResumes";
+                    } else {
+                        alert(result.message || "Не удалось удалить резюме");
+                        this.disabled = false;
+                        this.textContent = "Удалить резюме";
+                    }
+                } catch (err) {
+                    alert(`Ошибка при удалении: ${err.message}`);
+                    this.disabled = false;
+                    this.textContent = "Удалить резюме";
+                }
+            });
+        </script>
+    }
+}

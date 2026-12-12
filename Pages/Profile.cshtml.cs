@@ -13,21 +13,20 @@ namespace AjaxSergeyRazor.Pages;
 public class ProfileModel : PageModel
 {
     private readonly UserManager<ApplicationUser> _userManager;
-
     private readonly ApplicationDbContext _context;
 
     public ProfileModel(UserManager<ApplicationUser> userManager, ApplicationDbContext context)
     {
         _userManager = userManager;
-
         _context = context;
     }
 
-    public ApplicationUser Account { get; set; }
+    public ApplicationUser Account { get; set; } = default!;
 
     public int ResumeCount { get; set; }
 
-    public ProfileInput Input;
+    [BindProperty]
+    public ProfileInput Input { get; set; } = new();
 
     public class ProfileInput
     {
@@ -42,19 +41,31 @@ public class ProfileModel : PageModel
     public async Task<IActionResult> OnGetAsync()
     {
         var user = await _userManager.GetUserAsync(User);
-
         if (user == null) return Challenge();
 
         Account = user;
-
         ResumeCount = await _context.Students.CountAsync(student => student.UserId == user.Id);
 
+        Input = new ProfileInput
+        {
+            DisplayName = user.DisplayName,
+            PhoneNumber = user.PhoneNumber
+        };
+
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostAsync()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        Account = user;
+        ResumeCount = await _context.Students.CountAsync(student => student.UserId == user.Id);
 
         if (!ModelState.IsValid) return Page();
 
-
         user.DisplayName = Input.DisplayName.Trim();
-
         user.PhoneNumber = Input.PhoneNumber?.Trim();
 
         var result = await _userManager.UpdateAsync(user);
@@ -70,7 +81,6 @@ public class ProfileModel : PageModel
         }
 
         TempData["ProfileSucces"] = "Профиль успешно обновлен!";
-
 
         return RedirectToPage();
     }

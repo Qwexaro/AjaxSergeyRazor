@@ -1,5 +1,8 @@
 @page "{id:int}"
 @model AjaxSergeyRazor.Pages.EditResumeModel
+@{
+    ViewData["Title"] = "Редактирование резюме";
+}
 
 <div class="resumes-detail-page">
     <a class="resume-back-link" asp-page="/Resume" asp-route-id="@Model.Resume.Id">
@@ -65,6 +68,7 @@
                     </label>
                 </div>
             </div>
+
             <div class="edit-field">
                 <label>Технологии и навыки</label>
                 <div class="option-pills">
@@ -74,8 +78,7 @@
                     @foreach (var tech in new[] { "HTML/CSS", "JavaScript", "C#", "Python" })
                     {
                         <label class="option-pill">
-                            <input type="checkbox" name="Resume.Technologies" value="@tech"
-                                   checked="@(currentTechs.Contains(tech) ? "checked" : null)">
+                            <input type="checkbox" name="Resume.Technologies" value="@tech" checked="@(currentTechs.Contains(tech) ? "checked" : null)">
                             <span>@tech</span>
                         </label>
                     }

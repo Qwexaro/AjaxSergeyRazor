@@ -1,53 +1,58 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
+using System.Security.Claims;
 using AjaxSergeyRazor.Data;
 using AjaxSergeyRazor.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 
-namespace AjaxSergeyRazor.Pages
+namespace AjaxSergeyRazor.Pages;
+
+[Authorize]
+public class EditResumeModel(ApplicationDbContext context) : PageModel
 {
-    public class EditResumeModel : PageModel
+    private readonly ApplicationDbContext _context = context;
+
+    [BindProperty]
+    public Student Resume { get; set; } = new();
+
+    public async Task<IActionResult> OnGetAsync(int id)
     {
-        private readonly ApplicationDbContext _context;
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var student = await _context.Students
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId);
 
-        public EditResumeModel(ApplicationDbContext context)
+        if (student == null)
         {
-            _context = context;
+            return Forbid();
         }
 
-        [BindProperty]
-        public Student Resume { get; set; } = new();
+        Resume = student;
+        return Page();
+    }
 
-        public IActionResult OnGet(int id)
+    public async Task<IActionResult> OnPostAsync()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var existingResume = await _context.Students
+            .FirstOrDefaultAsync(s => s.Id == Resume.Id && s.UserId == userId);
+
+        if (existingResume == null)
         {
-            var student = _context.Students.FirstOrDefault(s => s.Id == id);
-            if (student == null)
-            {
-                return NotFound();
-            }
-
-            Resume = student;
-            return Page();
+            return Forbid();
         }
 
-        public IActionResult OnPost()
-        {
-            var existingResume = _context.Students.FirstOrDefault(s => s.Id == Resume.Id);
-            if (existingResume == null)
-            {
-                return NotFound();
-            }
+        existingResume.Name = Resume.Name;
+        existingResume.Phone = Resume.Phone;
+        existingResume.Email = Resume.Email;
+        existingResume.Course = Resume.Course;
+        existingResume.BirthDate = Resume.BirthDate;
+        existingResume.Speciality = Resume.Speciality;
+        existingResume.Technologies = Resume.Technologies ?? Array.Empty<string>();
 
-            existingResume.Name = Resume.Name;
-            existingResume.Phone = Resume.Phone;
-            existingResume.Email = Resume.Email;
-            existingResume.Course = Resume.Course;
-            existingResume.BirthDate = Resume.BirthDate;
-            existingResume.Speciality = Resume.Speciality;
-            existingResume.Technologies = Resume.Technologies ?? Array.Empty<string>();
+        await _context.SaveChangesAsync();
 
-            _context.SaveChanges();
-
-            return RedirectToPage("/Resume", new { id = existingResume.Id });
-        }
+        return RedirectToPage("/Resume", new { id = existingResume.Id });
     }
 }

@@ -3,7 +3,9 @@
 
 <div class="auth-container">
     <h1>Выход из аккаунта</h1>
-    <form method="post" class="auth-container">
-        <button type="submit">Выйти</button>
+    <p class="auth-subtitle">Вы уверены, что хотите завершить текущую сессию?</p>
+    <form method="post" class="auth-form">
+        <button type="submit" class="btn-logout-confirm">Выйти</button>
+        <a asp-page="/Index" class="btn-cancel">Отмена</a>
     </form>
 </div>

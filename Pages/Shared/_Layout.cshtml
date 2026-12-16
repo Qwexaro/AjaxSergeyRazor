@@ -1,8 +1,8 @@
 ﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>@ViewData["Title"] - CollegeJob</title>
     <script>
         (function () {
@@ -12,61 +12,73 @@
             document.documentElement.setAttribute("data-theme", theme);
         })();
     </script>
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
 </head>
 <body>
-    <header class="site-header">
-        <div class="header-container">
-            <a class="site-logo" asp-page="/Index">College<span>Job</span></a>
-            <nav class="site-nav">
-                <a asp-page="/Index">Главная</a>
-                <a asp-page="/Resumes">Каталог резюме</a>
+<header class="site-header">
+    <div class="header-container">
+        <a class="site-logo" asp-page="/Index">College<span>Job</span></a>
+        <nav class="site-nav">
+            <a asp-page="/Index">Главная</a>
+            <a asp-page="/Resumes">Каталог резюме</a>
+            <a asp-page="/About">О проекте</a>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
                 <a asp-page="/CreateResume">Создать резюме</a>
-                <a asp-page="/About">О проекте</a>
-                <a asp-page="/Profile">Профиль</a>
                 <a asp-page="/MyResumes">Мои резюме</a>
-
-                <button type="button" id="theme-toggle" class="theme-toggle-btn" title="Сменить тему" aria-label="Сменить тему">
-                    <span id="theme-icon">☀️</span>
-                </button>
-            </nav>
-        </div>
-    </header>
-
-    <main class="site-main">
-        @RenderBody()
-    </main>
-
-    <footer class="site-footer">
-        <div class="footer-container">
-            <a class="footer-logo" asp-page="/Index">College<span>Job</span></a>
-            <p>Платформа для старта профессиональной карьеры</p>
-            <span class="footer-copy">© 2026 CollegeJob</span>
-        </div>
-    </footer>
-
-    <script>
-        const themeToggle = document.getElementById("theme-toggle");
-        const themeIcon = document.getElementById("theme-icon");
-
-        function syncThemeIcon() {
-            const current = document.documentElement.getAttribute("data-theme") || "dark";
-            if (themeIcon) {
-                themeIcon.textContent = current === "light" ? "🌙" : "☀️";
+                <a asp-page="/Profile">Профиль</a>
+                <form method="post" asp-page="/Account/Logout" class="logout-form">
+                    <button type="submit" class="nav-logout-btn">Выход</button>
+                </form>
             }
+            else
+            {
+                <a asp-page="/Account/Login">Вход</a>
+                <a asp-page="/Account/Register">Регистрация</a>
+            }
+
+            <button type="button" id="theme-toggle" class="theme-toggle-btn" title="Сменить тему" aria-label="Сменить тему">
+                <span id="theme-icon">☀️</span>
+            </button>
+        </nav>
+    </div>
+</header>
+
+<main class="site-main">
+    @RenderBody()
+</main>
+
+<footer class="site-footer">
+    <div class="footer-container">
+        <a class="footer-logo" asp-page="/Index">College<span>Job</span></a>
+        <p>Платформа для старта профессиональной карьеры</p>
+        <span class="footer-copy">© 2026 CollegeJob</span>
+    </div>
+</footer>
+
+<script>
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+
+    function syncThemeIcon() {
+        const current = document.documentElement.getAttribute("data-theme") || "dark";
+        if (themeIcon) {
+            themeIcon.textContent = current === "light" ? "🌙" : "☀️";
         }
+    }
 
+    syncThemeIcon();
+
+    themeToggle?.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme") || "dark";
+        const next = current === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("theme", next);
         syncThemeIcon();
+    });
+</script>
 
-        themeToggle?.addEventListener("click", () => {
-            const current = document.documentElement.getAttribute("data-theme") || "dark";
-            const next = current === "light" ? "dark" : "light";
-            document.documentElement.setAttribute("data-theme", next);
-            localStorage.setItem("theme", next);
-            syncThemeIcon();
-        });
-    </script>
-
-    @await RenderSectionAsync("Scripts", required: false)
+@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
